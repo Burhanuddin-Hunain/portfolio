@@ -26,7 +26,7 @@ A Dawoodi Bohra community-exclusive platform. Allows simple, direct access to up
 A clean, offline-first billing and invoicing management application. Supports PDF generation, payment logs, and receipt sharing.
 * **Tech Stack**: Flutter, Dart, Provider, SQLite, PDF Creator, Share Plus
 
-### 3. ShopFlow (Mobile)
+### 3. SwiftCart (Mobile)
 An elegant e-commerce mock client application displaying product catalogs, cart state management, and checkout.
 * **Tech Stack**: Flutter, Dart, Provider, SQLite, E-Commerce
 
