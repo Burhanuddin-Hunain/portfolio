@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 
@@ -9,148 +8,131 @@ class SkillsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = ResponsiveLayout.isMobile(context);
+    final isStackLayout = screenWidth < 1024;
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 24 : size.width * 0.1,
-        vertical: 100,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      color: AppTheme.backgroundColor,
+      padding: const EdgeInsets.symmetric(vertical: 92),
+      child: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 1180),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 50,
-                height: 2,
-                color: AppTheme.primaryColor,
-              ),
-              const SizedBox(width: 16),
-              Text(
-                "SKILLS & EXPERTISE",
+              // Eyebrow
+              const Text(
+                "WHAT I DO",
                 style: TextStyle(
+                  fontFamily: 'JetBrains Mono',
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
                   color: AppTheme.primaryColor,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 4,
-                  fontSize: 16,
+                  letterSpacing: 2.5,
                 ),
-              ),
-            ],
-          ).animate().fadeIn(duration: 800.ms),
-          const SizedBox(height: 48),
-          isMobile
-              ? Column(
-                  children: List.generate(
-                    _skills.length,
-                    (index) => Padding(
-                      padding: const EdgeInsets.only(bottom: 24),
-                      child: HoverSkillCard(
-                        skill: _skills[index],
-                        index: index,
-                      ),
+              ).animate().fadeIn(duration: 500.ms),
+              const SizedBox(height: 14),
+
+              // Title
+              Text(
+                "Specialized, not scattered.",
+                style: TextStyle(
+                  fontFamily: 'Sora',
+                  fontWeight: FontWeight.w800,
+                  fontSize: isMobile ? 28 : 44,
+                  height: 1.15,
+                  letterSpacing: -1.0,
+                  color: AppTheme.textColor,
+                ),
+              ).animate().fadeIn(delay: 200.ms, duration: 600.ms),
+              const SizedBox(height: 16),
+
+              // Subtitle
+              const Text(
+                "One craft, done properly: Flutter apps that feel native, hold up in production, and stay maintainable after launch.",
+                style: TextStyle(
+                  color: AppTheme.textSecondaryColor,
+                  fontFamily: 'Manrope',
+                  fontSize: 16.5,
+                  height: 1.7,
+                ),
+              ).animate().fadeIn(delay: 300.ms, duration: 600.ms),
+              const SizedBox(height: 52),
+
+              // Services List
+              isStackLayout
+                  ? Column(
+                      children: [
+                        _buildServiceCard("01", "Flutter App Development", "End-to-end iOS and Android apps from a single Dart codebase — architecture, state management, and release.", 0),
+                        const SizedBox(height: 30),
+                        _buildServiceCard("02", "UI Engineering & Animation", "Polished, motion-aware interfaces that respect platform conventions and feel effortless in the hand.", 1),
+                        const SizedBox(height: 30),
+                        _buildServiceCard("03", "Backend Integration", "Firebase, Supabase, and REST/GraphQL — wired in with clean data layers, offline storage, and sane error handling.", 2),
+                      ],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _buildServiceCard("01", "Flutter App Development", "End-to-end iOS and Android apps from a single Dart codebase — architecture, state management, and release.", 0)),
+                        const SizedBox(width: 30),
+                        Expanded(child: _buildServiceCard("02", "UI Engineering & Animation", "Polished, motion-aware interfaces that respect platform conventions and feel effortless in the hand.", 1)),
+                        const SizedBox(width: 30),
+                        Expanded(child: _buildServiceCard("03", "Backend Integration", "Firebase, Supabase, and REST/GraphQL — wired in with clean data layers, offline storage, and sane error handling.", 2)),
+                      ],
                     ),
-                  ),
-                )
-              : GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: ResponsiveLayout.isTablet(context) ? 2 : 3,
-                    crossAxisSpacing: 24,
-                    mainAxisSpacing: 24,
-                    childAspectRatio: ResponsiveLayout.isTablet(context) ? 1.4 : 1.25,
-                  ),
-                  itemCount: _skills.length,
-                  itemBuilder: (context, index) {
-                    final skill = _skills[index];
-                    return HoverSkillCard(skill: skill, index: index);
-                  },
-                ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
-}
 
-class HoverSkillCard extends StatefulWidget {
-  final _SkillData skill;
-  final int index;
-
-  const HoverSkillCard({super.key, required this.skill, required this.index});
-
-  @override
-  State<HoverSkillCard> createState() => _HoverSkillCardState();
-}
-
-class _HoverSkillCardState extends State<HoverSkillCard> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        decoration: BoxDecoration(
-          color: _isHovered ? AppTheme.primaryColor : AppTheme.cardColor,
-          borderRadius: BorderRadius.zero, // Industrial square edges
-          border: Border.all(
-            color: AppTheme.primaryColor,
-            width: 2,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              widget.skill.icon,
-              color: _isHovered ? Colors.black : AppTheme.primaryColor,
-              size: 28,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              widget.skill.title.toUpperCase(),
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                color: _isHovered ? Colors.black : AppTheme.textColor,
-                letterSpacing: 1,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              widget.skill.description,
-              style: TextStyle(
-                color: _isHovered ? Colors.black.withOpacity(0.7) : AppTheme.textSecondaryColor,
-                fontSize: 14,
-              ),
-            ),
-          ],
-        ),
+  Widget _buildServiceCard(String number, String title, String description, int index) {
+    return Container(
+      padding: const EdgeInsets.only(left: 30, right: 30, top: 30, bottom: 34),
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.borderSecondaryColor),
       ),
-    ).animate().fadeIn(delay: (widget.index * 100).ms, duration: 600.ms).slideY(begin: 0.1, end: 0);
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            number,
+            style: const TextStyle(
+              color: AppTheme.primaryColor,
+              fontFamily: 'JetBrains Mono',
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            title,
+            style: const TextStyle(
+              color: AppTheme.textColor,
+              fontFamily: 'Sora',
+              fontWeight: FontWeight.w600,
+              fontSize: 21,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            description,
+            style: const TextStyle(
+              color: AppTheme.textSecondaryColor,
+              fontFamily: 'Manrope',
+              fontSize: 15,
+              height: 1.7,
+            ),
+          ),
+        ],
+      ),
+    ).animate().fadeIn(delay: (index * 150).ms, duration: 600.ms).slideY(begin: 0.1, end: 0);
   }
 }
-
-class _SkillData {
-  final String title;
-  final String description;
-  final IconData icon;
-
-  _SkillData(this.title, this.description, this.icon);
-}
-
-final List<_SkillData> _skills = [
-  _SkillData("Flutter & Dart", "High-performance apps for iOS, Android, Web & Desktop from a single codebase.", FontAwesomeIcons.mobileScreenButton),
-  _SkillData("State Management", "Robust and reactive state management using Riverpod, BLoC, and Provider.", FontAwesomeIcons.networkWired),
-  _SkillData("UI/UX & Animation", "Creating clean, user-friendly, and responsive interfaces with a focus on usability and visual consistency.", FontAwesomeIcons.palette),
-  _SkillData("Platform Channels", "Basic understanding of integrating native Android/iOS code with Flutter using Method Channels.", FontAwesomeIcons.code),
-  _SkillData("Backend Integration", "Seamless API connections with Firebase, Supabase, and REST/GraphQL APIs.", FontAwesomeIcons.server),
-  _SkillData("Testing & CI/CD", "Quality assurance through unit, widget, and integration tests with automated delivery.", FontAwesomeIcons.flask),
-];

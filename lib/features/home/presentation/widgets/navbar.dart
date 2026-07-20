@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/responsive_layout.dart';
+import '../../../../core/utils/url_utils.dart';
 
 class Navbar extends StatelessWidget {
   final Function(int) onNavItemTap;
@@ -11,18 +12,20 @@ class Navbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = ResponsiveLayout.isMobile(context);
+    
     return ClipRRect(
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
-          height: 80,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.8),
+          height: 76,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          decoration: const BoxDecoration(
+            color: Color(0xE60C0C0E), // rgba(12, 12, 14, 0.9)
             border: Border(
               bottom: BorderSide(
-                color: AppTheme.primaryColor.withOpacity(0.3),
-                width: 2,
+                color: AppTheme.borderSecondaryColor,
+                width: 1,
               ),
             ),
           ),
@@ -30,62 +33,175 @@ class Navbar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               // Logo
-              Text(
-                "BURHAN",
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 4,
-                      color: AppTheme.primaryColor,
-                    ),
-              ),
-              
-              // Nav Items (Desktop)
-              if (!ResponsiveLayout.isMobile(context))
-                Row(
-                  children: List.generate(
-                    AppConstants.navItems.length,
-                    (index) => NavButton(
-                      title: AppConstants.navItems[index],
-                      onTap: () => onNavItemTap(index),
-                    ),
-                  ),
-                ),
-                
-              // Menu Icon (Mobile)
-              if (ResponsiveLayout.isMobile(context))
-                IconButton(
-                  onPressed: () {
-                    showModalBottomSheet(
-                      context: context,
-                      backgroundColor: Colors.black,
-                      builder: (context) => Container(
-                        padding: const EdgeInsets.all(24),
+              GestureDetector(
+                onTap: () => onNavItemTap(0),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
                         decoration: BoxDecoration(
-                          border: Border(top: BorderSide(color: AppTheme.primaryColor, width: 2)),
+                          color: AppTheme.primaryColor,
+                          borderRadius: BorderRadius.circular(9),
                         ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: List.generate(
-                            AppConstants.navItems.length,
-                            (index) => ListTile(
-                              title: Text(
-                                AppConstants.navItems[index],
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                              ),
-                              onTap: () {
-                                Navigator.pop(context);
-                                onNavItemTap(index);
-                              },
-                            ),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          "BH",
+                          style: TextStyle(
+                            color: AppTheme.inkColor,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            fontFamily: 'Sora',
                           ),
                         ),
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.menu, color: AppTheme.primaryColor),
+                      const SizedBox(width: 10),
+                      const Text(
+                        "burhanuddin hunain",
+                        style: TextStyle(
+                          color: AppTheme.textColor,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                          fontFamily: 'Sora',
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+              ),
+              
+              // Nav Area (Desktop)
+              if (!isMobile)
+                Row(
+                  children: [
+                    ...List.generate(
+                      AppConstants.navItems.length,
+                      (index) => NavButton(
+                        title: AppConstants.navItems[index],
+                        onTap: () => onNavItemTap(index),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const HeaderCta(),
+                  ],
+                ),
+                
+              // Menu Icon (Mobile)
+              if (isMobile)
+                MobileMenuButton(onNavItemTap: onNavItemTap),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class HeaderCta extends StatefulWidget {
+  const HeaderCta({super.key});
+
+  @override
+  State<HeaderCta> createState() => _HeaderCtaState();
+}
+
+class _HeaderCtaState extends State<HeaderCta> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => UrlUtils.sendEmail(AppConstants.email),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          decoration: BoxDecoration(
+            color: _isHovered ? const Color(0xFFD8FA5C) : AppTheme.primaryColor,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: const Text(
+            "Email me",
+            style: TextStyle(
+              color: AppTheme.inkColor,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              fontFamily: 'Sora',
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class MobileMenuButton extends StatelessWidget {
+  final Function(int) onNavItemTap;
+  const MobileMenuButton({super.key, required this.onNavItemTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: () {
+        showModalBottomSheet(
+          context: context,
+          backgroundColor: AppTheme.backgroundColor,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          builder: (context) => Container(
+            padding: const EdgeInsets.all(24),
+            decoration: const BoxDecoration(
+              border: Border(
+                top: BorderSide(color: AppTheme.borderSecondaryColor, width: 1),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ...List.generate(
+                  AppConstants.navItems.length,
+                  (index) => ListTile(
+                    title: Text(
+                      AppConstants.navItems[index],
+                      style: const TextStyle(
+                        color: AppTheme.textColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                        fontFamily: 'Sora',
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(context);
+                      onNavItemTap(index);
+                    },
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const HeaderCta(),
+              ],
+            ),
+          ),
+        );
+      },
+      style: OutlinedButton.styleFrom(
+        side: const BorderSide(color: AppTheme.borderSecondaryColor),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+      ),
+      child: const Text(
+        "Menu",
+        style: TextStyle(
+          color: AppTheme.textColor,
+          fontSize: 13,
+          fontFamily: 'JetBrains Mono',
         ),
       ),
     );
@@ -114,27 +230,15 @@ class _NavButtonState extends State<NavButton> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                widget.title.toUpperCase(),
-                style: TextStyle(
-                  color: _isHovered ? AppTheme.primaryColor : AppTheme.textColor,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
-                  letterSpacing: 2,
-                ),
-              ),
-              const SizedBox(height: 4),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                height: 2,
-                width: _isHovered ? 20 : 0,
-                color: AppTheme.primaryColor,
-              ),
-            ],
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          child: Text(
+            widget.title,
+            style: TextStyle(
+              color: _isHovered ? AppTheme.primaryColor : AppTheme.textSecondaryColor,
+              fontWeight: FontWeight.w600,
+              fontSize: 15,
+              fontFamily: 'Manrope',
+            ),
           ),
         ),
       ),

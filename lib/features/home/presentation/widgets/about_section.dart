@@ -8,123 +8,185 @@ class AboutSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = ResponsiveLayout.isMobile(context);
+    final isStackLayout = screenWidth < 1024;
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 24 : size.width * 0.1,
-        vertical: 100,
+      color: AppTheme.backgroundColor,
+      padding: const EdgeInsets.symmetric(vertical: 92),
+      child: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 1180),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: isStackLayout
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildAboutLede(context, isMobile),
+                    const SizedBox(height: 60),
+                    _buildSkillWall(context),
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 7,
+                      child: _buildAboutLede(context, isMobile),
+                    ),
+                    const SizedBox(width: 60),
+                    Expanded(
+                      flex: 5,
+                      child: _buildSkillWall(context),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAboutLede(BuildContext context, bool isMobile) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Eyebrow
+        const Text(
+          "ABOUT",
+          style: TextStyle(
+            fontFamily: 'JetBrains Mono',
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.primaryColor,
+            letterSpacing: 2.5,
+          ),
+        ).animate().fadeIn(duration: 500.ms),
+        const SizedBox(height: 14),
+
+        // Lede
+        Text(
+          "I'm Burhanuddin — a Flutter developer in Karachi who's built and contributed to 30+ production apps. The four below are what I can show. My particular obsession across all of them is apps that stay fast on mid-range Android phones and patchy networks, because that's the hardware most of the world actually carries.",
+          style: TextStyle(
+            fontFamily: 'Sora',
+            fontWeight: FontWeight.w600,
+            fontSize: isMobile ? 21 : 29,
+            height: 1.45,
+            letterSpacing: -0.5,
+            color: AppTheme.textColor,
+          ),
+        ).animate().fadeIn(delay: 200.ms, duration: 600.ms),
+        const SizedBox(height: 22),
+
+        // Subtitle
+        const Text(
+          "Based in Karachi, working with clients worldwide.",
+          style: TextStyle(
+            color: AppTheme.textSecondaryColor,
+            fontFamily: 'Manrope',
+            fontSize: 16.5,
+          ),
+        ).animate().fadeIn(delay: 300.ms, duration: 600.ms),
+        const SizedBox(height: 30),
+
+        // Facts Grid
+        Wrap(
+          spacing: 44,
+          runSpacing: 20,
+          children: [
+            _buildFactItem("30+", "Apps built career-wide"),
+            _buildFactItem("2", "Platforms, one codebase"),
+            _buildFactItem("24h", "Email reply time"),
+          ],
+        ).animate().fadeIn(delay: 450.ms, duration: 600.ms),
+      ],
+    );
+  }
+
+  Widget _buildFactItem(String value, String label) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontFamily: 'Sora',
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.primaryColor,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label.toUpperCase(),
+          style: const TextStyle(
+            fontFamily: 'JetBrains Mono',
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textSecondaryColor,
+            letterSpacing: 1.0,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSkillWall(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSkillBlock("Flutter & Dart", "30+ apps built and contributed to, all from one codebase.", 0),
+        const SizedBox(height: 10),
+        _buildSkillBlock("State Management", "BLoC for event-heavy flows, Provider for shallow state — chosen per app.", 1),
+        const SizedBox(height: 10),
+        _buildSkillBlock("UI/UX & Animation", "Animations tuned for mid-range hardware; reduced-motion respected.", 2),
+        const SizedBox(height: 10),
+        _buildSkillBlock("Platform Channels", "Native Android & iOS when plugins don't cut it.", 3),
+        const SizedBox(height: 10),
+        _buildSkillBlock("Backend Integration", "Typed Dio + Retrofit layers, Firebase & REST, offline caching.", 4),
+        const SizedBox(height: 10),
+        _buildSkillBlock("Testing & CI/CD", "Tests on the logic that matters; automated, routine releases.", 5),
+      ],
+    );
+  }
+
+  Widget _buildSkillBlock(String title, String desc, int index) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
+        border: Border.all(color: AppTheme.borderSecondaryColor),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 50,
-                height: 2,
-                color: AppTheme.primaryColor,
-              ),
-              const SizedBox(width: 16),
-              Text(
-                "ABOUT ME",
-                style: TextStyle(
-                  color: AppTheme.primaryColor,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 4,
-                  fontSize: 16,
-                ),
-              ),
-            ],
-          ).animate().fadeIn(duration: 800.ms),
-          const SizedBox(height: 48),
-          ResponsiveLayout(
-            mobile: _buildAboutContent(context, true),
-            desktop: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 3, child: _buildAboutContent(context, false)),
-                const SizedBox(width: 60),
-                Expanded(
-                  flex: 2,
-                  child: Center(
-                    child: _buildProfileImage(),
-                  ),
-                ),
-              ],
+          Text(
+            title,
+            style: const TextStyle(
+              color: AppTheme.textColor,
+              fontFamily: 'Manrope',
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            desc,
+            style: const TextStyle(
+              color: AppTheme.textSecondaryColor,
+              fontFamily: 'Manrope',
+              fontSize: 12.5,
+              height: 1.5,
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildAboutContent(BuildContext context, bool isMobile) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "I am a problem solver at heart. My journey in technology began with curiosity about how things work and has grown into a passion for building efficient, scalable, and user-focused digital experiences.",
-          style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                fontSize: isMobile ? 24 : 30,
-                fontWeight: FontWeight.w900,
-                height: 1.2,
-                color: Colors.white,
-              ),
-        ),
-        const SizedBox(height: 32),
-        Text(
-          "Based in Karachi, Pakistan, I specialize in Flutter development, building efficient, scalable, and user-focused mobile applications that turn ideas into real digital products.",
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.8),
-        ),
-        const SizedBox(height: 48),
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: [
-            _buildTechChip("FLUTTER"),
-            _buildTechChip("DART"),
-            _buildTechChip("RIVERPOD / BLOC"),
-            _buildTechChip("FIREBASE"),
-            _buildTechChip("REST APIS"),
-              _buildTechChip("GIT & CI/CD"),
-          ],
-        ),
-      ],
-    ).animate().fadeIn(delay: 400.ms, duration: 800.ms);
-  }
-
-  Widget _buildTechChip(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-      decoration: BoxDecoration(
-        border: Border.all(color: AppTheme.primaryColor, width: 1.5),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: AppTheme.primaryColor,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 2,
-          fontSize: 12,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProfileImage() {
-    return Container(
-      width: 350,
-      height: 450,
-      decoration: BoxDecoration(
-        border: Border.all(color: AppTheme.primaryColor, width: 4),
-        image: const DecorationImage(
-          image: AssetImage("assets/projects/my_img_stylized.png"),
-          fit: BoxFit.cover,
-        ),
-      ),
-    ).animate().fadeIn(delay: 600.ms).move(begin: const Offset(20, 20), end: const Offset(0, 0));
+    ).animate().fadeIn(delay: (index * 100).ms, duration: 500.ms).slideX(begin: 0.05, end: 0);
   }
 }

@@ -1,60 +1,58 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/url_utils.dart';
+import '../../../../core/widgets/responsive_layout.dart';
 
 class Footer extends StatelessWidget {
   const Footer({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = ResponsiveLayout.isMobile(context);
+    final isStackLayout = screenWidth < 768;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      color: AppTheme.backgroundColor,
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildSocialIcon(FontAwesomeIcons.github, AppConstants.github),
-              const SizedBox(width: 24),
-              _buildSocialIcon(FontAwesomeIcons.linkedin, AppConstants.linkedin),
-              const SizedBox(width: 24),
-              _buildSocialIcon(FontAwesomeIcons.twitter, AppConstants.twitter),
-              const SizedBox(width: 24),
-              _buildSocialIcon(Icons.email, "mailto:${AppConstants.email}"),
-            ],
-          ),
-          const SizedBox(height: 32),
-          Text(
-            "Designed & Built by ${AppConstants.name}",
-            style: const TextStyle(
-              color: AppTheme.textSecondaryColor,
-              fontFamily: 'Courier',
-              fontSize: 14,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            "© 2024 All Rights Reserved",
-            style: TextStyle(
-              color: AppTheme.textSecondaryColor,
-              fontSize: 12,
-            ),
-          ),
-        ],
+      decoration: const BoxDecoration(
+        color: AppTheme.backgroundColor,
+        border: Border(
+          top: BorderSide(color: AppTheme.borderSecondaryColor, width: 1),
+        ),
+      ),
+      padding: const EdgeInsets.only(top: 36, bottom: 52),
+      child: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 1180),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: isStackLayout
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildFooterText("Designed & built by Burhanuddin Hunain · Karachi, Pakistan"),
+                    const SizedBox(height: 12),
+                    _buildFooterText("© 2026 Burhanuddin Hunain. All rights reserved."),
+                  ],
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildFooterText("Designed & built by Burhanuddin Hunain · Karachi, Pakistan"),
+                    _buildFooterText("© 2026 Burhanuddin Hunain. All rights reserved."),
+                  ],
+                ),
+        ),
       ),
     );
   }
 
-  Widget _buildSocialIcon(IconData icon, String url) {
-    return IconButton(
-      onPressed: () => UrlUtils.launchUrlString(url),
-      icon: Icon(icon, color: AppTheme.textSecondaryColor, size: 20),
-      hoverColor: AppTheme.primaryColor.withOpacity(0.1),
-      splashRadius: 24,
+  Widget _buildFooterText(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontFamily: 'Manrope',
+        fontSize: 13.5,
+        color: AppTheme.textSecondaryColor,
+      ),
     );
   }
 }

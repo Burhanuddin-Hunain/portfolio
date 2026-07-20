@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/responsive_layout.dart';
 import '../../../../core/utils/url_utils.dart';
@@ -12,297 +11,344 @@ class ProjectsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = ResponsiveLayout.isMobile(context);
+    final isStackLayout = screenWidth < 1024;
+
+    final projectWidgets = List.generate(
+      _projects.length,
+      (index) => HoverProjectCard(
+        project: _projects[index],
+        index: index,
+      ),
+    );
+
+    Widget gridContent;
+    if (isStackLayout) {
+      gridContent = Column(
+        children: projectWidgets
+            .map((w) => Padding(
+                  padding: const EdgeInsets.only(bottom: 30),
+                  child: w,
+                ))
+            .toList(),
+      );
+    } else {
+      gridContent = Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: projectWidgets[0]),
+              const SizedBox(width: 30),
+              Expanded(child: projectWidgets[1]),
+            ],
+          ),
+          const SizedBox(height: 30),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: projectWidgets[2]),
+              const SizedBox(width: 30),
+              Expanded(child: projectWidgets[3]),
+            ],
+          ),
+        ],
+      );
+    }
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 24 : size.width * 0.1,
-        vertical: 100,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      color: AppTheme.backgroundColor,
+      padding: const EdgeInsets.symmetric(vertical: 92),
+      child: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 1180),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(width: 50, height: 2, color: AppTheme.primaryColor),
-              const SizedBox(width: 16),
-              Text(
-                "FEATURED WORK",
+              // Eyebrow
+              const Text(
+                "PORTFOLIO",
                 style: TextStyle(
+                  fontFamily: 'JetBrains Mono',
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
                   color: AppTheme.primaryColor,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 4,
-                  fontSize: 16,
+                  letterSpacing: 2.5,
                 ),
-              ),
+              ).animate().fadeIn(duration: 500.ms),
+              const SizedBox(height: 14),
+
+              // Title
+              Text(
+                "A few mobile apps I've built.",
+                style: TextStyle(
+                  fontFamily: 'Sora',
+                  fontWeight: FontWeight.w800,
+                  fontSize: isMobile ? 28 : 44,
+                  height: 1.15,
+                  letterSpacing: -1.0,
+                  color: AppTheme.textColor,
+                ),
+              ).animate().fadeIn(delay: 200.ms, duration: 600.ms),
+              const SizedBox(height: 16),
+
+              // Subtitle
+              const Text(
+                "Real products with real screens — every one designed, built, and shipped in Flutter.",
+                style: TextStyle(
+                  color: AppTheme.textSecondaryColor,
+                  fontFamily: 'Manrope',
+                  fontSize: 16.5,
+                  height: 1.7,
+                ),
+              ).animate().fadeIn(delay: 300.ms, duration: 600.ms),
+              const SizedBox(height: 52),
+
+              // Projects Grid
+              gridContent,
             ],
-          ).animate().fadeIn(duration: 800.ms),
-          const SizedBox(height: 80),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: _projects.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 100),
-            itemBuilder: (context, index) {
-              final project = _projects[index];
-              return ProjectItem(
-                project: project,
-                index: index,
-                isReverse: index % 2 != 0,
-                isMobile: isMobile,
-              );
-            },
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class ProjectItem extends StatefulWidget {
+class HoverProjectCard extends StatefulWidget {
   final _ProjectData project;
   final int index;
-  final bool isReverse;
-  final bool isMobile;
 
-  const ProjectItem({
+  const HoverProjectCard({
     super.key,
     required this.project,
     required this.index,
-    required this.isReverse,
-    required this.isMobile,
   });
 
   @override
-  State<ProjectItem> createState() => _ProjectItemState();
+  State<HoverProjectCard> createState() => _HoverProjectCardState();
 }
 
-class _ProjectItemState extends State<ProjectItem> {
+class _HoverProjectCardState extends State<HoverProjectCard> {
   bool _isHovered = false;
 
-  void _showProjectDetails(BuildContext context, _ProjectData project) {
+  void _showProjectDetails(BuildContext context) {
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (context) {
-        return ProjectDetailsDialogContent(project: project);
+        return ProjectDetailsDialogContent(project: widget.project);
       },
-    );
-  }
-
-  Widget _buildCardImage(ImageProvider imageProvider) {
-    if (!widget.project.isMobileDevice) {
-      return Container(
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: imageProvider,
-            fit: BoxFit.cover,
-            colorFilter: _isHovered
-                ? null
-                : ColorFilter.mode(
-                    Colors.black.withOpacity(0.5),
-                    BlendMode.darken,
-                  ),
-          ),
-        ),
-      );
-    }
-
-    return ClipRect(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image(
-            image: imageProvider,
-            fit: BoxFit.cover,
-          ),
-          BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Container(
-              color: Colors.black.withOpacity(_isHovered ? 0.3 : 0.6),
-            ),
-          ),
-          Center(
-            child: Container(
-              width: 160,
-              height: 320,
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppTheme.primaryColor, width: 3),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.4),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  color: Colors.black,
-                  child: Image(
-                    image: imageProvider,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final imageProvider = widget.project.imageUrl.startsWith('http')
-        ? NetworkImage(widget.project.imageUrl) as ImageProvider
-        : AssetImage(widget.project.imageUrl);
+    final isMobile = ResponsiveLayout.isMobile(context);
+    final screenshots = widget.project.screenshots;
+    
+    // Fallback images if list is short
+    final image1 = screenshots.isNotEmpty ? screenshots[0] : "";
+    final image2 = screenshots.length > 1 ? screenshots[1] : (screenshots.isNotEmpty ? screenshots[0] : "");
 
-    final imageCard = MouseRegion(
+    return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
+      cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: () => _showProjectDetails(context, widget.project),
+        onTap: () => _showProjectDetails(context),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 500),
-          height: 400,
+          duration: const Duration(milliseconds: 300),
+          transform: Matrix4.translationValues(0, _isHovered ? -7 : 0, 0),
           decoration: BoxDecoration(
-            border: Border.all(color: AppTheme.primaryColor, width: 2),
+            color: AppTheme.cardColor,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: _isHovered ? const Color(0xFF3A3A42) : AppTheme.borderSecondaryColor,
+              width: 1,
+            ),
           ),
-          child: Stack(
-            fit: StackFit.expand,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildCardImage(imageProvider),
-              if (!_isHovered)
-                Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    color: AppTheme.primaryColor,
-                    child: const Icon(
-                      FontAwesomeIcons.expand,
-                      color: Colors.black,
-                      size: 24,
-                    ),
-                  ),
+              // Collage Header
+              Container(
+                height: isMobile ? 280 : 330,
+                decoration: const BoxDecoration(
+                  color: AppTheme.textLightCardColor,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(19)),
                 ),
+                child: Stack(
+                  clipBehavior: Clip.antiAlias,
+                  children: [
+                    // Badges (Android/iOS)
+                    Positioned(
+                      top: 14,
+                      left: 14,
+                      child: Row(
+                        children: [
+                          _buildBadge("Android"),
+                          const SizedBox(width: 8),
+                          _buildBadge("iOS"),
+                        ],
+                      ),
+                    ),
+
+                    // Collage Images Side-by-Side
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      top: 40,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          // Left Image
+                          if (image1.isNotEmpty)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 26, right: 9),
+                                child: ClipRRect(
+                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+                                  child: Image.asset(
+                                    image1,
+                                    fit: BoxFit.cover,
+                                    alignment: Alignment.topCenter,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          // Right Image (Shifted Downward)
+                          if (image2.isNotEmpty)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 9, right: 26, top: 32),
+                                child: ClipRRect(
+                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+                                  child: Image.asset(
+                                    image2,
+                                    fit: BoxFit.cover,
+                                    alignment: Alignment.topCenter,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Card Body
+              Padding(
+                padding: const EdgeInsets.only(left: 30, right: 30, top: 28, bottom: 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Title
+                    Text(
+                      widget.project.title,
+                      style: const TextStyle(
+                        fontFamily: 'Sora',
+                        fontWeight: FontWeight.w600,
+                        fontSize: 21,
+                        color: AppTheme.textColor,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    // Description
+                    Text(
+                      widget.project.description,
+                      style: const TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 15,
+                        height: 1.7,
+                        color: AppTheme.textSecondaryColor,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Tech Pills
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: widget.project.tech
+                          .map((t) => Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: AppTheme.borderSecondaryColor),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  t,
+                                  style: const TextStyle(
+                                    fontFamily: 'JetBrains Mono',
+                                    fontSize: 12,
+                                    color: AppTheme.textSecondaryColor,
+                                  ),
+                                ),
+                              ))
+                          .toList(),
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Code Link / Note
+                    if (widget.project.githubUrl.isNotEmpty)
+                      MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          onTap: () => UrlUtils.launchUrlString(widget.project.githubUrl),
+                          child: const Text(
+                            "See the code →",
+                            style: TextStyle(
+                              fontFamily: 'Sora',
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14.5,
+                              color: AppTheme.primaryColor,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      const Text(
+                        "// Private client code — happy to walk through it on a call.",
+                        style: TextStyle(
+                          fontFamily: 'JetBrains Mono',
+                          fontSize: 12,
+                          color: AppTheme.textSecondaryColor,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       ),
-    );
+    ).animate().fadeIn(delay: (widget.index * 150).ms, duration: 600.ms).slideY(begin: 0.08, end: 0);
+  }
 
-    final detailsColumn = Column(
-      crossAxisAlignment: widget.isMobile
-          ? CrossAxisAlignment.start
-          : (widget.isReverse ? CrossAxisAlignment.start : CrossAxisAlignment.end),
-      children: [
-        Text(
-          widget.project.title.toUpperCase(),
-          style: const TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.w900,
-            color: AppTheme.textColor,
-            letterSpacing: 2,
-          ),
+  Widget _buildBadge(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppTheme.inkColor,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: AppTheme.textLightCardColor,
+          fontFamily: 'JetBrains Mono',
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
         ),
-        const SizedBox(height: 24),
-        GestureDetector(
-          onTap: () => _showProjectDetails(context, widget.project),
-          child: MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: Container(
-              padding: const EdgeInsets.all(32),
-              decoration: const BoxDecoration(
-                color: AppTheme.cardColor,
-                border: Border(
-                  left: BorderSide(color: AppTheme.primaryColor, width: 4),
-                ),
-              ),
-              child: Text(
-                widget.project.description,
-                textAlign: widget.isMobile
-                    ? TextAlign.left
-                    : (widget.isReverse ? TextAlign.left : TextAlign.right),
-                style: const TextStyle(
-                  color: AppTheme.textSecondaryColor,
-                  fontSize: 16,
-                  height: 1.6,
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-        Wrap(
-          spacing: 16,
-          children: widget.project.tech
-              .map(
-                (t) => Text(
-                  t.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppTheme.primaryColor,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 12,
-                  ),
-                ),
-              )
-              .toList(),
-        ),
-        const SizedBox(height: 32),
-        Row(
-          mainAxisAlignment: widget.isMobile
-              ? MainAxisAlignment.start
-              : (widget.isReverse ? MainAxisAlignment.start : MainAxisAlignment.end),
-          children: [
-            IconButton(
-              onPressed: () =>
-                  UrlUtils.launchUrlString(widget.project.githubUrl),
-              icon: const Icon(
-                FontAwesomeIcons.github,
-                color: AppTheme.primaryColor,
-              ),
-            ),
-            IconButton(
-              onPressed: () => _showProjectDetails(context, widget.project),
-              icon: const Icon(
-                FontAwesomeIcons.images,
-                color: AppTheme.primaryColor,
-              ),
-              tooltip: 'View screenshots',
-            ),
-          ],
-        ),
-      ],
+      ),
     );
-
-    if (widget.isMobile) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          imageCard,
-          const SizedBox(height: 32),
-          detailsColumn,
-        ],
-      );
-    } else {
-      return Row(
-        children: widget.isReverse
-            ? [
-                Expanded(flex: 2, child: detailsColumn),
-                const SizedBox(width: 40),
-                Expanded(flex: 3, child: imageCard),
-              ]
-            : [
-                Expanded(flex: 3, child: imageCard),
-                const SizedBox(width: 40),
-                Expanded(flex: 2, child: detailsColumn),
-              ],
-      );
-    }
   }
 }
 
@@ -602,6 +648,7 @@ class _ProjectDetailsDialogContentState extends State<ProjectDetailsDialogConten
             fontWeight: FontWeight.w900,
             color: AppTheme.textColor,
             letterSpacing: 2,
+            fontFamily: 'Sora',
           ),
         ),
         const SizedBox(height: 16),
@@ -622,6 +669,7 @@ class _ProjectDetailsDialogContentState extends State<ProjectDetailsDialogConten
                     t.toUpperCase(),
                     style: const TextStyle(
                       color: AppTheme.primaryColor,
+                      fontFamily: 'JetBrains Mono',
                       fontWeight: FontWeight.w900,
                       fontSize: 10,
                       letterSpacing: 1,
@@ -636,6 +684,7 @@ class _ProjectDetailsDialogContentState extends State<ProjectDetailsDialogConten
           "PROJECT OVERVIEW",
           style: TextStyle(
             color: AppTheme.primaryColor,
+            fontFamily: 'Sora',
             fontWeight: FontWeight.bold,
             letterSpacing: 2,
             fontSize: 14,
@@ -646,6 +695,7 @@ class _ProjectDetailsDialogContentState extends State<ProjectDetailsDialogConten
           widget.project.description,
           style: const TextStyle(
             color: AppTheme.textSecondaryColor,
+            fontFamily: 'Manrope',
             fontSize: 16,
             height: 1.6,
           ),
@@ -653,20 +703,46 @@ class _ProjectDetailsDialogContentState extends State<ProjectDetailsDialogConten
         const SizedBox(height: 32),
         Row(
           children: [
-            ElevatedButton.icon(
-              onPressed: () => UrlUtils.launchUrlString(widget.project.githubUrl),
-              icon: const Icon(
-                FontAwesomeIcons.github,
+            if (widget.project.githubUrl.isNotEmpty) ...[
+              ElevatedButton.icon(
+                onPressed: () => UrlUtils.launchUrlString(widget.project.githubUrl),
+                icon: Icon(
+                  FontAwesomeIcons.github,
+                  size: 16,
+                  color: Colors.black,
+                ),
+                label: const Text(
+                  "GITHUB",
+                  style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryColor,
+                  foregroundColor: Colors.black,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 16,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+            ],
+            OutlinedButton.icon(
+              onPressed: () => UrlUtils.launchUrlString(widget.project.liveUrl.isNotEmpty ? widget.project.liveUrl : widget.project.githubUrl),
+              icon: Icon(
+                FontAwesomeIcons.arrowUpRightFromSquare,
                 size: 16,
-                color: Colors.black,
+                color: AppTheme.primaryColor,
               ),
               label: const Text(
-                "GITHUB",
+                "LIVE PREVIEW",
                 style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryColor,
-                foregroundColor: Colors.black,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppTheme.primaryColor,
+                side: const BorderSide(color: AppTheme.primaryColor, width: 2),
                 shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.zero,
                 ),
@@ -676,33 +752,6 @@ class _ProjectDetailsDialogContentState extends State<ProjectDetailsDialogConten
                 ),
               ),
             ),
-            const SizedBox(width: 16),
-            // OutlinedButton.icon(
-            //   onPressed: () => UrlUtils.launchUrlString(widget.project.liveUrl),
-            //   icon: const Icon(
-            //     FontAwesomeIcons.externalLinkAlt,
-            //     size: 16,
-            //     color: AppTheme.primaryColor,
-            //   ),
-            //   label: const Text(
-            //     "LIVE DEMO",
-            //     style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
-            //   ),
-            //   style: OutlinedButton.styleFrom(
-            //     foregroundColor: AppTheme.primaryColor,
-            //     side: const BorderSide(
-            //       color: AppTheme.primaryColor,
-            //       width: 1.5,
-            //     ),
-            //     shape: const RoundedRectangleBorder(
-            //       borderRadius: BorderRadius.zero,
-            //     ),
-            //     padding: const EdgeInsets.symmetric(
-            //       horizontal: 24,
-            //       vertical: 16,
-            //     ),
-            //   ),
-            // ),
           ],
         ),
       ],
@@ -712,9 +761,8 @@ class _ProjectDetailsDialogContentState extends State<ProjectDetailsDialogConten
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 16),
           _buildDeviceSection(context),
-          const SizedBox(height: 32),
+          const SizedBox(height: 40),
           detailsSection,
         ],
       );
@@ -723,12 +771,12 @@ class _ProjectDetailsDialogContentState extends State<ProjectDetailsDialogConten
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            flex: 5,
+            flex: 3,
             child: _buildDeviceSection(context),
           ),
-          const SizedBox(width: 40),
+          const SizedBox(width: 48),
           Expanded(
-            flex: 4,
+            flex: 2,
             child: detailsSection,
           ),
         ],
@@ -739,22 +787,17 @@ class _ProjectDetailsDialogContentState extends State<ProjectDetailsDialogConten
   @override
   Widget build(BuildContext context) {
     final isMobile = ResponsiveLayout.isMobile(context);
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-      child: Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 24,
-        ),
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: EdgeInsets.all(isMobile ? 12 : 40),
+      child: Center(
         child: Container(
-          constraints: BoxConstraints(
-            maxWidth: 950,
-            maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-          ),
+          constraints: const BoxConstraints(maxWidth: 1000),
           decoration: BoxDecoration(
             color: AppTheme.cardColor,
-            border: Border.all(color: AppTheme.primaryColor, width: 2),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppTheme.borderSecondaryColor),
           ),
           child: Stack(
             children: [
@@ -850,44 +893,45 @@ class _ProjectData {
 
 final List<_ProjectData> _projects = [
   _ProjectData(
-    title: "FMB FIFTHY3",
+    title: "FMB Fifty3",
     description:
-        "FMB Fifty3 App is a platform exclusive for the Dawoodi Bohra Community.The App allows easy access to upcoming thalis, one-touch RSVP, and profile updates.",
+        "Community members needed one place to see upcoming thalis and RSVP without the phone-tree chaos. Built on BLoC because RSVP is event-driven — every tap has to survive a flaky connection and reconcile cleanly when the network returns — with a typed Dio + Retrofit API layer and Hive caching the schedule so the app opens instantly offline. In production for the Dawoodi Bohra community.",
     imageUrl: "assets/projects/fmb_image/img_5.png",
-    tech: ["Flutter", "Dart", "BLoC", "Hive", "Dio", "Retrofit", "GetIt"],
+    tech: ["Flutter", "BLoC", "Hive", "Dio", "Retrofit", "GetIt"],
     isMobileDevice: true,
     screenshots: [
-      "assets/projects/fmb_image/img.png",
+      "assets/projects/fmb_image/img_5.png",
       "assets/projects/fmb_image/img_1.png",
+      "assets/projects/fmb_image/img.png",
       "assets/projects/fmb_image/img_2.png",
       "assets/projects/fmb_image/img_3.png",
       "assets/projects/fmb_image/img_4.png",
     ],
-    githubUrl: "https://github.com/Burhanuddin-Hunain/fmb_rsvp",
-    liveUrl: "https://github.com/burhan-ahmed/fmb-mobile",
+    githubUrl: "",
+    liveUrl: "",
   ),
   _ProjectData(
     title: "BillFlow",
     description:
-        "A comprehensive invoicing and billing management application. Provides automated invoice generation, real-time payment status tracking, PDF receipt generation, and sharing integrations.",
+        "Small operators juggle invoices across spreadsheets and chat threads. BillFlow keeps the whole pipeline on-device: Hive for local-first invoice storage, the pdf package rendering receipts with no server round-trip — generating and sharing an invoice works offline, every time. BLoC keeps invoice state separate from the PDF pipeline. The repo is public — the code shows the structure, not just the screenshots.",
     imageUrl: "assets/projects/bill_flow_image/bill_1.png",
-    tech: ["Flutter", "Dart", "Bloc", "Hive", "PDF", "Share Plus"],
+    tech: ["Flutter", "BLoC", "Hive", "pdf", "share_plus"],
     isMobileDevice: true,
     screenshots: [
       "assets/projects/bill_flow_image/bill_1.png",
-      "assets/projects/bill_flow_image/bill_2.png",
       "assets/projects/bill_flow_image/bill_3.png",
+      "assets/projects/bill_flow_image/bill_2.png",
       "assets/projects/bill_flow_image/bill_4.png",
     ],
-    githubUrl: "https://github.com/Burhanuddin-Hunain/billflow",
-    liveUrl: "https://github.com/Burhanuddin-Hunain/billflow",
+    githubUrl: "https://github.com/Burhanuddin-Hunain/billFlow",
+    liveUrl: "https://github.com/Burhanuddin-Hunain/billFlow",
   ),
   _ProjectData(
     title: "SwiftCart",
     description:
-        "A modern e-commerce mobile application featuring an elegant shopping experience. Built with clean architecture, catalog viewing, an intuitive shopping cart system, and safe mock payments.",
+        "A complete e-commerce flow — catalog, cart, checkout with safe mock payments — built to demonstrate clean architecture in practice. Domain, data, and presentation layers strictly separated so the backend could be swapped without touching the UI; Provider because cart state is shallow and didn't warrant heavier machinery. Public repo: read the architecture before you read the screenshots.",
     imageUrl: "assets/projects/shopping/shop1.png",
-    tech: ["Flutter", "Dart", "Provider", "SQLite", "E-Commerce"],
+    tech: ["Flutter", "Provider", "SQLite"],
     isMobileDevice: true,
     screenshots: [
       "assets/projects/shopping/shop1.png",
@@ -901,18 +945,18 @@ final List<_ProjectData> _projects = [
   _ProjectData(
     title: "Search Quran",
     description:
-        "A specialized search application for the Holy Quran. It allows users to quickly search, read, bookmark, and review verses, complete with translation details and smooth navigation.",
+        "Looking up a verse should be instant — including offline. The full text lives in a local SQLite database with indexed search, so results appear as you type with zero network dependency; bookmarks and translations stored locally too. The right call for an app people reach for mid-recitation. In production.",
     imageUrl: "assets/projects/quran/search_1.jpg",
-    tech: ["Flutter", "Dart", "Provider", "SQLite", "Text Search"],
+    tech: ["Flutter", "Provider", "SQLite"],
     isMobileDevice: true,
     screenshots: [
       "assets/projects/quran/search_1.jpg",
-      "assets/projects/quran/search_2.jpg",
       "assets/projects/quran/search_3.jpg",
+      "assets/projects/quran/search_2.jpg",
       "assets/projects/quran/search_4.jpg",
       "assets/projects/quran/search_5.jpg",
     ],
-    githubUrl: "https://github.com/Burhanuddin-Hunain/quran_search",
-    liveUrl: "https://github.com/Burhanuddin-Hunain/quran_search",
+    githubUrl: "",
+    liveUrl: "",
   ),
 ];

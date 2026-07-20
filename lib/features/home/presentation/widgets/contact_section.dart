@@ -10,57 +10,181 @@ class ContactSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = ResponsiveLayout.isMobile(context);
+    final double horizontalPadding = isMobile ? 24 : 80;
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 24 : size.width * 0.1,
-        vertical: 140,
-      ),
+      color: AppTheme.backgroundColor,
+      padding: const EdgeInsets.symmetric(vertical: 92),
       child: Center(
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              color: AppTheme.primaryColor,
-              child: const Text(
-                "READY TO LAUNCH?",
-                style: TextStyle(
-                  color: Colors.black,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 4,
-                  fontSize: 14,
-                ),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 1180),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: isMobile ? 48 : 80,
+            ),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF15170D),
+                  Color(0xFF101012),
+                ],
+                stops: [0.0, 0.6],
               ),
-            ).animate().fadeIn(),
-            const SizedBox(height: 48),
-            Text(
-              "LET'S BUILD\nTHE FUTURE.",
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                    fontSize: isMobile ? 48 : 96,
-                    height: 1.0,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
+              border: Border.all(color: const Color(0xFF2E331B), width: 1),
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Eyebrow
+                const Text(
+                  "CONTACT",
+                  style: TextStyle(
+                    fontFamily: 'JetBrains Mono',
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.primaryColor,
+                    letterSpacing: 2.5,
                   ),
-            ).animate().fadeIn(delay: 200.ms),
-            const SizedBox(height: 64),
-            ElevatedButton(
-              onPressed: () => UrlUtils.sendEmail(AppConstants.email),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryColor,
-                foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 64, vertical: 32),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-              ),
-              child: const Text(
-                "CONTACT ME",
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 24, letterSpacing: 4),
-              ),
-            ).animate().fadeIn(delay: 400.ms).scale(begin: const Offset(0.9, 0.9)),
-          ],
+                ).animate().fadeIn(duration: 500.ms),
+                const SizedBox(height: 20),
+
+                // Heading
+                Text(
+                  "Ready when you are.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Sora',
+                    fontWeight: FontWeight.w800,
+                    fontSize: isMobile ? 28 : 44,
+                    height: 1.15,
+                    letterSpacing: -1.0,
+                    color: AppTheme.textColor,
+                  ),
+                ).animate().fadeIn(delay: 200.ms, duration: 600.ms),
+                const SizedBox(height: 20),
+
+                // Lede
+                const Text(
+                  "Send a short note about what you're building. If it's a fit, we scope it on a call.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppTheme.textSecondaryColor,
+                    fontFamily: 'Manrope',
+                    fontSize: 18,
+                    height: 1.7,
+                  ),
+                ).animate().fadeIn(delay: 350.ms, duration: 600.ms),
+                const SizedBox(height: 40),
+
+                // Links Wrap
+                Wrap(
+                  spacing: 24,
+                  runSpacing: 20,
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    _buildEmailButton(),
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: () => UrlUtils.sendEmail(AppConstants.email),
+                        child: const Text(
+                          AppConstants.email,
+                          style: TextStyle(
+                            fontFamily: 'JetBrains Mono',
+                            fontSize: 16,
+                            color: AppTheme.primaryColor,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ).animate().fadeIn(delay: 500.ms, duration: 600.ms),
+                const SizedBox(height: 24),
+
+                // Meta Info
+                const Text(
+                  "I reply within 24 hours.",
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 15,
+                    color: AppTheme.textSecondaryColor,
+                  ),
+                ).animate().fadeIn(delay: 600.ms),
+                const SizedBox(height: 4),
+                const Text(
+                  "Based in Karachi, working with clients worldwide.",
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 15,
+                    color: AppTheme.textSecondaryColor,
+                  ),
+                ).animate().fadeIn(delay: 650.ms),
+                const SizedBox(height: 26),
+
+                // Aux Links
+                Wrap(
+                  spacing: 24,
+                  children: [
+                    _buildAuxLink("GitHub", AppConstants.github),
+                    _buildAuxLink("LinkedIn", AppConstants.linkedin),
+                  ],
+                ).animate().fadeIn(delay: 750.ms),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmailButton() {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => UrlUtils.sendEmail(AppConstants.email),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+          decoration: BoxDecoration(
+            color: AppTheme.primaryColor,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Text(
+            "Email me",
+            style: TextStyle(
+              color: AppTheme.inkColor,
+              fontFamily: 'Sora',
+              fontWeight: FontWeight.w600,
+              fontSize: 15.5,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAuxLink(String title, String url) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => UrlUtils.launchUrlString(url),
+        child: Text(
+          title,
+          style: const TextStyle(
+            fontFamily: 'JetBrains Mono',
+            fontSize: 14,
+            color: AppTheme.textColor,
+            decoration: TextDecoration.underline,
+          ),
         ),
       ),
     );

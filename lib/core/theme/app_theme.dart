@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // Colors - Bold Black & Yellow Palette
-  static const Color primaryColor = Color(0xFFFFD700); // Golden Yellow
-  static const Color secondaryColor = Color(0xFFFACC15); // Bright Yellow
-  static const Color accentColor = Color(0xFFFFFFFF); // White
-  static const Color backgroundColor = Color(0xFF000000); // Pure Black
-  static const Color cardColor = Color(0xFF111111); // Very Dark Grey Card
-  static const Color textColor = Color(0xFFFFFFFF); // White
-  static const Color textSecondaryColor = Color(0xFFA3A3A3); // Neutral 400
+  // Colors - Conversion Pro (Lime Green & Deep Dark Grey)
+  static const Color primaryColor = Color(0xFFC6F135); // Lime Green
+  static const Color secondaryColor = Color(0xFF9DC40F); // Deep Lime Green
+  static const Color backgroundColor = Color(0xFF0C0C0E); // Dark Grey/Black background
+  static const Color cardColor = Color(0xFF131316); // Panel background
+  static const Color borderSecondaryColor = Color(0xFF242429); // Border color
+  static const Color textLightCardColor = Color(0xFFF2F2EC); // Off-white for project collages
+  static const Color textColor = Color(0xFFF4F4F2); // Off-white Text
+  static const Color textSecondaryColor = Color(0xFFA6A6AE); // Muted gray Text
+  static const Color inkColor = Color(0xFF0C0C0E); // Dark Ink
 
   static ThemeData darkTheme = ThemeData(
     useMaterial3: true,
@@ -24,28 +26,34 @@ class AppTheme {
       onBackground: textColor,
       onSurface: textColor,
     ),
-    textTheme: GoogleFonts.interTextTheme(
+    textTheme: GoogleFonts.manropeTextTheme(
       ThemeData.dark().textTheme.copyWith(
-        displayLarge: GoogleFonts.outfit(
+        displayLarge: GoogleFonts.sora(
           fontSize: 64,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w800,
           color: textColor,
           letterSpacing: -1,
         ),
-        displayMedium: GoogleFonts.outfit(
-          fontSize: 48,
+        displayMedium: GoogleFonts.sora(
+          fontSize: 44,
           fontWeight: FontWeight.w800,
           color: textColor,
+          letterSpacing: -0.5,
         ),
-        titleLarge: GoogleFonts.outfit(
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
+        titleLarge: GoogleFonts.sora(
+          fontSize: 21,
+          fontWeight: FontWeight.w600,
           color: textColor,
         ),
-        bodyLarge: GoogleFonts.inter(
-          fontSize: 18,
+        bodyLarge: GoogleFonts.manrope(
+          fontSize: 17,
           color: textSecondaryColor,
-          height: 1.6,
+          height: 1.7,
+        ),
+        bodyMedium: GoogleFonts.manrope(
+          fontSize: 15,
+          color: textSecondaryColor,
+          height: 1.7,
         ),
       ),
     ),

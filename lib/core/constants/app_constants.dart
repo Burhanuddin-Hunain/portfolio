@@ -7,8 +7,7 @@ class AppConstants {
   static const String email = "bh.saify01@gmail.com";
   static const String github = "https://github.com/Burhanuddin-Hunain";
   static const String linkedin = "https://www.linkedin.com/in/burhanuddin-hunain-41286422a/";
-  static const String twitter = "https://twitter.com/burhan_ahmed";
 
   // Sections
-  static const List<String> navItems = ["About", "Skills", "Projects", "Contact"];
+  static const List<String> navItems = ["Work", "What I do", "About"];
 }

@@ -41,10 +41,9 @@ class _HomePageState extends State<HomePage> {
         child: Navbar(
           onNavItemTap: (index) {
             switch (index) {
-              case 0: _scrollToSection(_aboutKey); break;
-              case 1: _scrollToSection(_skillsKey); break;
-              case 2: _scrollToSection(_projectsKey); break;
-              case 3: _scrollToSection(_contactKey); break;
+              case 0: _scrollToSection(_projectsKey); break; // Work
+              case 1: _scrollToSection(_skillsKey); break; // What I do
+              case 2: _scrollToSection(_aboutKey); break; // About
             }
           },
         ),
@@ -56,10 +55,13 @@ class _HomePageState extends State<HomePage> {
             controller: _scrollController,
             child: Column(
               children: [
-                const HeroSection(),
-                AboutSection(key: _aboutKey),
+                HeroSection(
+                  onViewWorkTap: () => _scrollToSection(_projectsKey),
+                  onContactTap: () => _scrollToSection(_contactKey),
+                ),
                 SkillsSection(key: _skillsKey),
                 ProjectsSection(key: _projectsKey),
+                AboutSection(key: _aboutKey),
                 ContactSection(key: _contactKey),
                 const Footer(),
               ],
