@@ -28,9 +28,9 @@ class Footer extends StatelessWidget {
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildFooterText("Designed & built by Burhanuddin Hunain · Karachi, Pakistan"),
+                    _buildFooterText("Designed & built by Burhanuddin Hunain · Karachi, Pakistan", isCentered: true),
                     const SizedBox(height: 12),
-                    _buildFooterText("© 2026 Burhanuddin Hunain. All rights reserved."),
+                    _buildFooterText("© 2026 Burhanuddin Hunain. All rights reserved.", isCentered: true),
                   ],
                 )
               : Row(
@@ -45,9 +45,10 @@ class Footer extends StatelessWidget {
     );
   }
 
-  Widget _buildFooterText(String text) {
+  Widget _buildFooterText(String text, {bool isCentered = false}) {
     return Text(
       text,
+      textAlign: isCentered ? TextAlign.center : TextAlign.left,
       style: const TextStyle(
         fontFamily: 'Manrope',
         fontSize: 13.5,

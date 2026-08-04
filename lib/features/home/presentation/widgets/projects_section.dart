@@ -729,29 +729,29 @@ class _ProjectDetailsDialogContentState extends State<ProjectDetailsDialogConten
               ),
               const SizedBox(width: 16),
             ],
-            OutlinedButton.icon(
-              onPressed: () => UrlUtils.launchUrlString(widget.project.liveUrl.isNotEmpty ? widget.project.liveUrl : widget.project.githubUrl),
-              icon: Icon(
-                FontAwesomeIcons.arrowUpRightFromSquare,
-                size: 16,
-                color: AppTheme.primaryColor,
-              ),
-              label: const Text(
-                "LIVE PREVIEW",
-                style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.primaryColor,
-                side: const BorderSide(color: AppTheme.primaryColor, width: 2),
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 16,
-                ),
-              ),
-            ),
+            // OutlinedButton.icon(
+            //   onPressed: () => UrlUtils.launchUrlString(widget.project.liveUrl.isNotEmpty ? widget.project.liveUrl : widget.project.githubUrl),
+            //   icon: Icon(
+            //     FontAwesomeIcons.arrowUpRightFromSquare,
+            //     size: 16,
+            //     color: AppTheme.primaryColor,
+            //   ),
+            //   label: const Text(
+            //     "LIVE PREVIEW",
+            //     style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+            //   ),
+            //   style: OutlinedButton.styleFrom(
+            //     foregroundColor: AppTheme.primaryColor,
+            //     side: const BorderSide(color: AppTheme.primaryColor, width: 2),
+            //     shape: const RoundedRectangleBorder(
+            //       borderRadius: BorderRadius.zero,
+            //     ),
+            //     padding: const EdgeInsets.symmetric(
+            //       horizontal: 24,
+            //       vertical: 16,
+            //     ),
+            //   ),
+            // ),
           ],
         ),
       ],

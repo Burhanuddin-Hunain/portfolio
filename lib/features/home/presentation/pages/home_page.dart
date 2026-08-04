@@ -37,7 +37,7 @@ class _HomePageState extends State<HomePage> {
     Widget content = Scaffold(
       extendBodyBehindAppBar: true,
       appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(80),
+        preferredSize: Size.fromHeight(76 + MediaQuery.paddingOf(context).top),
         child: Navbar(
           onNavItemTap: (index) {
             switch (index) {
